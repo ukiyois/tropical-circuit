@@ -328,7 +328,7 @@ and
 \]
 so $a=b$.  For $H\subseteq\mathcal H$ let $\mathcal B_H=\binom Ek\setminus H$.  It
 is nonempty: for $X\in H$, $a\in X$ and $b\notin X$, $|(X-a+b)\cap X|=k-1$, so
-$X-a+b\notin H$.  It satisfies basis exchange: for
+$X-a+b\notin H$.  It satisfies base exchange: for
 $B_1,B_2\in\mathcal B_H$ and $e\in B_1\setminus B_2$, either
 $B_2\setminus B_1=\{f\}$ and $B_1-e+f=B_2$, or $B_2\setminus B_1\ni f_1\ne f_2$ and
 \[
@@ -470,7 +470,7 @@ $\theta(bd)=\theta(cd)=3>2$.
 $\theta(T)=\max\bigl(\{0\}\cup\{v_g-v_e:e\notin T,\ g\in C(T,e)\}\bigr)$ is
 computed from the fundamental cycles in polynomial time.
 
-\emph{Step 2: a reduction from rainbow path.}  Rainbow path is NP-complete~\cite{cfmy09}: given a graph $H$ with colored edges and vertices $a,b$, is there a
+\emph{Step 2: a reduction from rainbow path.}  Rainbow path is NP-complete~\cite[Theorem~2.3]{cfmy09}: given a graph $H$ with colored edges and vertices $a,b$, is there a
 path from $a$ to $b$ with distinct colors?  Let $Q$ be the colors of $H$,
 $q=|Q|$, and $h\ge q$ the number of vertices of $H$ (add isolated vertices if
 needed).  On $V(H)\cup\{z,y\}$ take the edges of $H$ with weight $5$, an edge
@@ -603,7 +603,7 @@ $\varphi$ is continuous and piecewise linear, and
   \varphi(t)-\varphi(0)=\int_0^{t}\varphi'(\sigma^{+})\,d\sigma.
 \]
 
-\emph{Step 2: $\varphi'(t^{+})=|S_t|-\max_{B\in\Bases(M^{v(t)})}|B\cap E_{S_t}|$.}  Let $S_t=\{b:\lambda_b\le t\}$.  For small
+\emph{Step 2: $\varphi'(t^{+})=|S_t|-\max_{B\in\Bases(M^{v(t)})}|B\cap E_{S_t}|$.}  Let $S_t=\{b:\lambda_b\le t\}$; for $t=0$ this is $\Av(M^{v})=S_0$ by Lemma~\ref{lem:updint} and (F1).  For small
 $h>0$, $a(t+h)=a(t)+h\mathbf 1_{S_t}$, and the minimum bases of
 $v(t)-h\mathbf 1_{E_{S_t}}$ are the minimum bases of $v(t)$ with the most elements
 in $E_{S_t}$.  Hence
@@ -688,11 +688,11 @@ so, by induction on $v_x$, every $x$ with $v_x\le c$ satisfies
 and $B$ is minimum for $v$ by Lemma~\ref{lem:minbases}(2).
 
 \emph{Step 2: (F3).}  Let $\theta(B)\le t$, so that $B$ is minimum for
-$u=v-t\mathbf 1_B$ by Proposition~\ref{prop:pos}.  For $f\in B$, as
-$u_g\le v_g<v_f-t=u_f$ whenever $v_g<v_f-t$, Lemma~\ref{lem:minbases}(2) for $u$
+$\tilde u=v-t\mathbf 1_B$ by Proposition~\ref{prop:pos}.  For $f\in B$, as
+$\tilde u_g\le v_g<v_f-t=\tilde u_f$ whenever $v_g<v_f-t$, Lemma~\ref{lem:minbases}(2) for $\tilde u$
 gives
 \[
-  \cl\{g:v_g<v_f-t\}\subseteq\cl\{g:u_g<u_f\}=\cl\bigl(B\cap\{u<u_f\}\bigr)\subseteq\cl(B-f),
+  \cl\{g:v_g<v_f-t\}\subseteq\cl\{g:\tilde u_g<\tilde u_f\}=\cl\bigl(B\cap\{\tilde u<\tilde u_f\}\bigr)\subseteq\cl(B-f),
 \]
 which misses $f$, so $f\in\PO_t$.  For $e\notin B$ and $f\in C(B,e)-e$,
 \[
@@ -1103,7 +1103,7 @@ and by Lemma~\ref{lem:minbases}(3) $B-z+x$ is a minimum base of $v'$ with
 \[
   |(B-z+x)\cap E_{S_0}|=|B\cap E_{S_0}|+1=\rho+1,
 \]
-by Step 1 of the proof of Lemma~\ref{lem:crossing}.  If $\nu(M^{v'})=r$ and
+by Step 1 of the proof of Lemma~\ref{lem:crossing}, where $\rho=|S_0|-(k-r)$.  If $\nu(M^{v'})=r$ and
 $\Av(M^{v'})=S_0$, then Lemma~\ref{lem:avoidable}(2) for $M^{v'}$ gives
 \[
   \rho+1=|(B-z+x)\cap E_{S_0}|\le r_{M^{v'}}(E_{S_0})=|S_0|-(k-r)=\rho,
@@ -1270,7 +1270,7 @@ Lemma~\ref{lem:observer}, for every $v\in\R^{E}$
   \end{tikzcd}
 \]
 commutes.  Let $0=d_0\le\cdots\le d_{2m}$ be the entries of
-$\Lambda$ in increasing order with a zero prepended.  Every entry of $\mathcal Q(v)$
+$\Lambda$ in increasing order with a zero prepended, and $\Delta_i=d_{i+1}-d_i$.  Every entry of $\mathcal Q(v)$
 lies in $\Lambda\cup\{0\}$ by Lemma~\ref{lem:events}, so the bits
 $\mathbf 1[\mathcal Q(v)\le t]$ are constant on each $[d_i,d_{i+1})$, and for
 $t\ge d_{2m}$ they are all $1$, as at $t'=\max(d_{2m},\max v-\min v)$, where
