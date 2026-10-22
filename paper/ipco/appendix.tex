@@ -164,15 +164,16 @@ so $B$ attains the bound of Step 2, and by Definition~\ref{def:ti}
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:A}]
-\emph{Step 1: $D=w-\mu\mathbf 1\ge0$ with $4m$ gates.}  Put $\mu=\min_ew_e$ and $D=w-\mu\mathbf 1\ge0$, at
+\emph{Step 1: normalize the weights.}  Put $\mu=\min_ew_e$ and $D=w-\mu\mathbf 1\ge0$, at
 $3(m-1)+m\le4m$ gates.
 
-\emph{Step 2: the digits of $F(X)=r(E\setminus X)$ with $s+m$ gates.}  Let $F(X)=r(E\setminus X)$.  The given circuit
+\emph{Step 2: compute the complementary ranks.}  Let $F(X)=r(E\setminus X)$.  The given circuit
 on the negated input bits has size at most $s+m$, and since $F(X)\le k<2^{L}$,
 its first $L$ outputs are the binary digits of $F(X)$.
 
-\emph{Step 3: $\CC_F(D)$ with $3m(s+m)+mL+6m^{2}+2L$ gates.}  This is Corollary~\ref{cor:integer} for the circuit of Step 2, with $s+m$ in
-place of $s$.
+\emph{Step 3: compute $\CC_F(D)$.}  Corollary~\ref{cor:integer}, applied to the
+circuit of Step 2 with $s+m$ in place of $s$, gives $\CC_F(D)$ with
+$3m(s+m)+mL+6m^{2}+2L$ gates.
 
 \emph{Step 4: $\mu k+\CC_F(D)=h_M(w)$.}  Doubling along the binary digits of $k$ gives $\mu k$
 at $2L$ gates, and one addition gives, by Lemma~\ref{lem:greedy},
@@ -180,7 +181,7 @@ at $2L$ gates, and one addition gives, by Lemma~\ref{lem:greedy},
   \mu k+\CC_F(D)=h_M(D)+\mu\,r(E)=h_M(D+\mu\mathbf 1)=h_M(w).
 \]
 
-\emph{Step 5: at most $3ms+mL+9m^{2}+4m+4L+1$ gates.}  The size is at most
+\emph{Step 5: count the gates.}  The size is at most
 \[
   4m+\bigl(3m(s+m)+mL+6m^{2}+2L\bigr)+(2L+1)=3ms+mL+9m^{2}+4m+4L+1.\qedhere
 \]
@@ -880,7 +881,7 @@ since $\Av(N(t))=S_0$ for $t<\delta$, every $b\notin S_0$ has
   \lambda_b\ge\delta,\qquad a_b\le\tau-\delta.
 \]
 
-\emph{Step 4: $r_{N(\delta)}(E_{S_0})>|S_0|-(k-r)$.}  By Lemma~\ref{lem:avoidable}(2) for $M^{v}$,
+\emph{Step 4: the rank of $E_{S_0}$ increases at $\delta$.}  By Lemma~\ref{lem:avoidable}(2) for $M^{v}$,
 $r_{M^{v}}(E_{S_0})=|S_0|-(k-r)$.  If $\nu(N(\delta))=r$, then
 $S_0\subsetneq\Av(N(\delta))$ by (F1), (F2) and the choice of $\delta$, so by
 Lemma~\ref{lem:avoidable}(3) the set $S_0$ does not attain equality in
@@ -899,7 +900,7 @@ so
   \label{eq:jump}
 \end{equation}
 
-\emph{Step 5: $g\in B\setminus E_{S_0}$ and $y\in E_{S_0}\setminus B$ in one cluster at scale $\delta$ with $v_g<v_y$.}  Let $B$ be a base of $M^{v}$ with
+\emph{Step 5: a cluster meets both sides of $E_{S_0}$.}  Let $B$ be a base of $M^{v}$ with
 $|B\cap E_{S_0}|=r_{M^{v}}(E_{S_0})$.  By (F1) and (F2), $B\in\Bases(N(\delta))$, and
 by \eqref{eq:jump},
 \[
@@ -981,7 +982,7 @@ $f\in E_{S_0}\setminus B$,
   v_c<v_f\qquad\bigl(c\in C(B,f)\setminus E_{S_0}\bigr).
 \]
 
-\emph{Step 2: $0<v_x-v_z\le\delta$ for some $x\in E_{S_0}$ and $z\notin E_{S_0}$, one of them in $B$.}  Let
+\emph{Step 2: a pair involving $B$ is within $\delta$.}  Let
 \[
   v_{z_2}=\min\{v_z:z\in\Gamma\cap E_{S_0},\ v_z>v_g\},\qquad
   v_{z_1}=\max\{v_z:z\in\Gamma\setminus E_{S_0},\ v_z<v_{z_2}\},
@@ -1121,7 +1122,7 @@ $(k-1)-(k-r)+1=r$ updates.
 \label{app:circuit}
 
 \begin{proof}[Proof of Lemma~\ref{lem:augment}]
-\emph{Step 1: a round of $m^{2}q+8m^{3}+12m^{2}+12m+4$ gates enlarges $I$ unless $|I|=\nu(N_x)$.}  From the indicator vector of a rainbow independent set
+\emph{Step 1: one augmentation round.}  From the indicator vector of a rainbow independent set
 $I$, a round builds the exchange graph $D_I$ of the proof of
 Lemma~\ref{lem:avoidable}: the circuit of $y$ tests $I-x'+y$ for the arcs
 $y\to x'$ and $I+y$ for the sinks, and the sources and the arcs inside blocks are
@@ -1227,7 +1228,7 @@ gates, as $k\le m$, and Steps 1 and 2 cost $ms+2m^{2}$ gates besides the tests.
 \begin{proof}[Proof of Lemma~\ref{lem:oneupdate}]
 \emph{Step 1: $v$ with $m$ gates.}  One subtraction per element gives $v=w-p_{\blk}$.
 
-\emph{Step 2: $\Lambda$ and $\mathcal Q(v)$ with $O(m^{2}s+m^{3})$ gates.}  For a non-loop $x$, the vector $D^{x}$ costs $2m$
+\emph{Step 2: compute $\Lambda$ and $\mathcal Q(v)$.}  For a non-loop $x$, the vector $D^{x}$ costs $2m$
 gates and the Boolean circuit of $\phi_x(S)=\mathbf 1[r_M(E\setminus S+x)=r_M(E\setminus S)]$,
 with $m$ negations, two rank evaluations and a comparison, has $2s+O(m)$ gates, so
 Theorem~\ref{thm:compiler} gives $t_x$ with $O(ms+m^{2})$ gates.  Let $\mathcal J$ be the

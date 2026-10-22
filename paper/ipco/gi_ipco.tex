@@ -44,26 +44,26 @@
 \maketitle
 
 \begin{abstract}
-The greedy algorithm and the augmenting path algorithms of matroid optimization
-compare weights and branch on the outcome.  A $(\max,+,-)$-circuit computes a
-continuous function and cannot branch; we show that the problems these algorithms
-solve have exact $(\max,+,-)$-circuits, and hence exact ReLU networks, of size
-polynomial in that of Boolean circuits for the rank functions.  For a
+We construct $(\max,+,-)$-circuits for weighted basis optimization and weighted
+matroid intersection from Boolean rank circuits.  The circuits compute optimal
+values exactly at every real weight vector and yield exact ReLU networks.  For a
 matroid on $m$ elements, a Boolean rank circuit of size $s$ yields a
 $(\max,+,-)$-circuit of size $3ms+O(m^{2})$ for the maximum weight of a base, and
-the two complexities are polynomially equivalent.  Both are polynomial for binary
-matroids, which contain the regular matroids, for matroids represented over
-$\mathbb Q$ or a fixed finite field, and for gammoids.  For two matroids with rank
-circuits of sizes $s_1$ and $s_2$, circuits of size $O(m^{7}(s_1+s_2+m))$ compute
-the optimal values of weighted matroid intersection.  The $n\times n$ assignment
-problem, which needs $(\min,+)$-circuits of size $2^{\Omega(n)}$, has
-$(\max,+,-)$-circuits of size $O(n^{11})$; whether polynomial size is possible was
-asked by Hertrich and Sering and by Jukna.  The circuits for matroid intersection
-raise Lagrange multipliers in a fixed sequence of updates.  The exact tests for
-these updates concern the possibly optimal bases of interval data and are
-NP-complete; any monotone family of matroids containing these bases keeps the
-updates valid.  A potential function bounds the number of updates.  All
-circuits and size bounds are verified in Lean~4.
+we prove that the two circuit complexities are polynomially equivalent.  Thus
+polynomial-size circuits exist for every binary matroid, every gammoid, and every
+matroid representable over $\mathbb Q$ or a fixed finite field.  For two matroids
+with Boolean rank-circuit sizes $s_1$ and $s_2$, circuits of size
+$O(m^{7}(s_1+s_2+m))$ compute the minimum weight of a common base, when one
+exists, and the maximum weight of a common independent set.  In particular, the
+$n\times n$ assignment problem has $(\max,+,-)$-circuits of size $O(n^{11})$,
+answering questions of Hertrich and Sering and of Jukna; the assignment value
+requires $(\min,+)$-circuits of size $2^{\Omega(n)}$.  The intersection
+construction expresses Lagrange-multiplier updates as integrals of Boolean
+tests.  Testing whether the possibly optimal bases of interval data contain a
+rainbow base is NP-complete.  We prove that admissible matroid families
+containing these bases preserve the update guarantee, and construct one with at
+most $2m$ breakpoints; a potential bounds the number of updates.  Lean~4 verifies
+the circuit constructions, their correctness and their size bounds.
 \keywords{Tropical circuits \and ReLU neural networks \and Matroid intersection
 \and Assignment problem \and Greedy algorithm \and Lagrangian relaxation}
 \end{abstract}
@@ -73,9 +73,10 @@ circuits and size bounds are verified in Lean~4.
 
 The greedy algorithm for weighted bases~\cite{edmonds71} and the augmenting path
 algorithms for weighted matroid intersection~\cite{edmonds70,lawler75,frank81}
-choose each step by comparing weights.  A circuit over $\max$, $+$ and $-$ cannot
-compare: it computes a continuous function of its inputs, while the outcome of a
-comparison is discontinuous.  Circuits over $\min$ and $+$ alone need exponential
+choose each step by comparing weights.  On arbitrary real inputs, a circuit over
+$\max$, $+$ and $-$ cannot output the truth value of a weight comparison: its
+outputs are continuous, while comparison predicates are discontinuous.  Circuits
+over $\min$ and $+$ alone need exponential
 size for such problems: minimum spanning tree needs
 $(\min,+)$-circuits of size $2^{\Omega(\sqrt n)}$ on $n$-vertex
 graphs~\cite{jukna-seiwert18-greedy}, and minimum-cost arborescence and the
@@ -89,19 +90,24 @@ subtraction-free circuits for the generating polynomials of spanning trees and o
 directed spanning trees; tropicalizing them gives polynomial-size
 $(\min,+,-)$-circuits for minimum-cost arborescence.  Hertrich,
 Kober and Loho~\cite{hertrich-kober-loho26} tropicalize a small circuit for the
-basis generating polynomial of a regular matroid and name binary matroids as the
-natural next step, noting that counting their bases is \#P-hard and that
-different techniques would be needed.  By the identity
+basis generating polynomial of a regular matroid.  They identify binary matroids
+as a natural extension requiring different techniques, since counting their bases
+is \#P-hard.  By the identity
 $\max(a,b)=\max(0,a-b)+\max(0,b)-\max(0,-b)$, a $(\max,+,-)$-circuit of size $S$
 converts into a ReLU neural network of size $3S$~\cite{hertrich-kober-loho26},
 so every circuit below also yields an exact ReLU neural network.
+
+We compile Boolean rank circuits into exact value circuits.  For bases, the
+rank and value circuit complexities are polynomially equivalent.  For weighted
+matroid intersection, our construction answers the open polynomial-size circuit
+question for assignment.
 
 \paragraph{Greedy without branching.}
 Let $M$ be a matroid on a ground set $E$ with $|E|=m$, rank function $r$,
 rank $k=r(E)$ and set of bases $\Bases(M)$.  For $u\in\R^{E}$ and $X\subseteq E$ we
 write $u(X)=\sum_{e\in X}u_e$; then $h_M(w)=\max_{B\in\Bases(M)}w(B)$ is the largest
 weight of a base, and $L=\lceil\log_2(k+1)\rceil$ is the number of binary digits of
-$k$.  Our circuits read
+$k$.  Our construction accesses
 $M$ only through a \emph{Boolean rank circuit}, a Boolean circuit (Definition~\ref{def:circuits}) that outputs
 the binary digits of $r(X)$ from the indicator vector of $X\subseteq E$.
 
@@ -117,14 +123,15 @@ If a $(\max,+,-)$-circuit of size $S$ computes $h_M$ on $\{0,1\}^{E}$, then $M$
 has a Boolean rank circuit of size at most $15S^{2}+40S$.
 \end{mainthm}
 
-Hence, for every matroid, the $(\max,+,-)$-circuit complexity of $h_M$ and the
-Boolean circuit complexity of its rank function are polynomially related.
-Binary matroids,
-matroids represented over $\mathbb Q$ or over a fixed finite field, graphic
-matroids and the duals of all of these (Corollary~\ref{cor:classes}), as well as
+Thus polynomial-size value circuits exist exactly for matroids with
+polynomial-size Boolean rank circuits.  In particular, Theorem~\ref{thm:A}
+extends polynomial-size circuits for weighted bases from
+regular~\cite{hertrich-kober-loho26} to all binary matroids.
+Other examples include matroids specified by rational or fixed
+finite-field representations and the duals of all these classes
+(Corollary~\ref{cor:classes}), as well as
 transversal matroids and gammoids (Corollary~\ref{cor:transversal} in
-Appendix~\ref{app:two}), have Boolean rank circuits of polynomial size, so for
-all of them $h_M$ has a $(\max,+,-)$-circuit of polynomial size.  By counting, most
+Appendix~\ref{app:two}).  By counting, most
 matroids need $(\max,+,-)$-circuits of size $2^{m/2-O(\log m)}$
 (Corollary~\ref{cor:count} in Appendix~\ref{app:greedy}).
 
@@ -133,9 +140,10 @@ Let the ground set of $M$ be partitioned into blocks $R_1,\ldots,R_k$.  A set is
 \emph{rainbow} if it meets every block at most once; a rainbow base meets every
 block exactly once.  Let $\Opt(w)$ be the least weight $w(B)$ of a rainbow base $B$
 of $M$.  Rainbow spanning trees are the rainbow
-bases of a graphic matroid with colored edges, and their generating polynomial
+bases of a graphic matroid with colored edges.  Their generating polynomial
 specializes to the permanent (Proposition~\ref{prop:star} in
-Appendix~\ref{app:lagr}), for which no small subtraction-free circuit is known.
+Appendix~\ref{app:lagr}).  No polynomial-size subtraction-free circuit is known
+for the permanent.
 Arborescences are the rainbow bases of a graphic
 matroid whose blocks are the in-arcs of the non-root vertices.
 
@@ -151,80 +159,85 @@ $w\in\R^{E}$.
 Let $M_1$ and $M_2$ be matroids on $E$, $|E|=m$, with Boolean rank circuits of
 sizes $s_1$ and $s_2$.  If they have a common base, a uniform
 $(\max,+,-)$-circuit of size $O(m^{7}(s_1+s_2+m))$ computes the minimum weight of
-a common base at every $w\in\R^{E}$.  For all such $M_1$ and $M_2$, one of size
-$O(m^{7}(s_1+s_2+m))$ computes the maximum weight of a common independent set.
+a common base at every $w\in\R^{E}$.  For arbitrary $M_1,M_2$, a uniform circuit
+of the same asymptotic size computes the maximum weight of a common independent
+set.
 \end{mainthm}
 
 Theorem~\ref{thm:D} follows from Theorem~\ref{thm:C} through the classical
 correspondence between common bases of $M_1,M_2$ and rainbow bases of
 $M_1\oplus M_2^{*}$ on two copies of $E$ (Section~\ref{sec:two}).
 
-For the $n\times n$ assignment problem, the ground set consists of the $n^{2}$
-entries of the cost matrix, $M$ is the partition matroid with one part per
-column, which has a Boolean rank circuit of size $O(n^{2})$ (one disjunction per
-column and a population count), and the blocks are the rows.  Every connected
-component of $M$ is a column of rank one, so Corollary~\ref{cor:rankone} and the
+For assignment, we answer the polynomial-size circuit question posed by
+Hertrich and Sering~\cite{hertrich-sering25} and
+Jukna~\cite[Section~6.5, Problem~3]{jukna23-tropical}.
+For the $n\times n$ problem, take $E=[n]\times[n]$, let $M$ be the
+column partition matroid, and use the rows as blocks.  Then $m=n^{2}$, $k=n$, and
+$M$ has a Boolean rank circuit of size $s=O(n^{2})$, obtained by one disjunction
+per column and a population count.  Every connected component of $M$ has rank
+one, so Corollary~\ref{cor:rankone} and the
 proof of Theorem~\ref{thm:C} give $(\max,+,-)$-circuits, and hence ReLU neural
-networks, of size $O(k^{3}m^{3}(s+m))=O(n^{11})$.  Hertrich and
-Sering~\cite{hertrich-sering25} and
-Jukna~\cite[Section~6.5, Problem~3]{jukna23-tropical} ask whether polynomial
-size is possible for this problem, and Hertrich and
-Stargalla~\cite{hertrich-stargalla26}, who list it as open, prove that circuits
-over $\max$, $+$ and multiplication by positive scalars need $2^{\Omega(n)}$
-addition gates for it.
+networks, of size $O(k^{3}m^{3}(s+m))=O(n^{11})$.  For the maximum-weight version,
+Hertrich and Stargalla~\cite{hertrich-stargalla26}, who also list this problem as
+open, prove that circuits over $\max$ and $+$ with positive scalar multiplication
+need $2^{\Omega(n)}$ addition gates.
+Thus allowing subtraction reduces the required circuit size from exponential to
+polynomial.
 
 \paragraph{Extended formulations.}
 Hertrich and Loho~\cite{hertrich-loho26} show that the virtual extension
 complexity of a polytope is at most the size of any neural network that
-optimizes over it, so Theorem~\ref{thm:A} with Corollary~\ref{cor:classes}(1) and
-Theorem~\ref{thm:D} bound it by a polynomial for the base polytope of a binary
-matroid and for the common base and common independent set polytopes of two
-binary matroids.  Base polytopes of regular matroids have extended formulations
+optimizes over it.  Combining this with Theorems~\ref{thm:A} and~\ref{thm:D}
+and Corollary~\ref{cor:classes}(1) gives polynomial bounds for the base polytope
+of a binary matroid and for the common base and common independent set polytopes
+of two binary matroids.  Base polytopes of regular matroids have extended formulations
 of polynomial size~\cite{aprile-fiorini22}, and whether those of binary matroids
 do is open~\cite{hertrich-kober-loho26}.
 
 \paragraph{Techniques.}
+Both constructions integrate Boolean tests over weight levels.
+Theorem~\ref{thm:compiler} and Corollary~\ref{cor:levels} compile these integrals
+into $(\max,+,-)$ circuits, even when the tests themselves are discontinuous.
+For bases, this gives the Lov\'asz extension of rank (Lemma~\ref{lem:greedy});
+for intersection, it computes the Lagrange-multiplier updates.
 The circuit of Theorem~\ref{thm:C} maintains potentials $p\in\R^{k}$ on the
 blocks and, with $\blk(e)=b$ for $e\in R_b$, the Lagrangian
 \[
   \Psi(p)=\sum_{b}p_b+\min_{B\in\Bases(M)}\sum_{e\in B}\bigl(w_e-p_{\blk(e)}\bigr).
 \]
-It is at most $\Opt(w)$ and equals it once some minimum base of the shifted
-weights $v_e=w_e-p_{\blk(e)}$ is rainbow.  Stage $r=1,\ldots,k-1$, with $r$ now a stage index, raises the potentials
-until a minimum base of $v$ meets $r+1$ blocks.  An update raises $p_b$ by
-the length of the set of levels $t\ge0$ at which a matroid $N(t)$ that grows with $t$
-has a base that meets exactly $r$ blocks and misses $b$, up to the first level at which $N(t)$
-has a base meeting $r+1$ blocks.  This length is an integral over $t$ of
-Boolean tests on $N(t)$, which Corollary~\ref{cor:levels} turns into a
-$(\max,+,-)$-circuit.
+It is at most $\Opt(w)$ and equals it once a minimum base of the shifted weights
+$v_e=w_e-p_{\blk(e)}$ is rainbow.  At stage $r=1,\ldots,k-1$, the circuit raises
+the potentials until a minimum base of $v$ meets $r+1$ blocks.  For each block
+$b$, the update increment is the length of the set of levels $t$ for which the
+monotone matroid family $N(t)$ satisfies $\nu(N(t))\le r$ and
+$b\in\Av(N(t))$.  Unweighted matroid intersection computes these Boolean tests
+by finding a maximum-cardinality rainbow independent set and the blocks that
+some such set avoids.
 
-The exact family for these tests is the family $\Pos_t$ of bases that are optimal for
-some weight within $t/2$ of $v$ in every coordinate (Proposition~\ref{prop:pos}), the possibly optimal bases
-of interval data~\cite{kasperski08}.  It is not a matroid, and deciding whether
+The natural family for these tests is $\Pos_t$, the bases that are optimal for
+some weight within $t/2$ of $v$ in every coordinate (Proposition~\ref{prop:pos}).
+These are the possibly optimal bases of interval data~\cite{kasperski08}.
+This family need not be a matroid, and deciding whether
 it contains a rainbow spanning tree is NP-complete
 (Proposition~\ref{prop:obstacles}), so we enlarge it.  By
-Theorem~\ref{thm:validity}, for every monotone family of matroids that starts at
-the minimum bases and contains $\Pos_t$, each update raises $\Psi$ by exactly
+Theorem~\ref{thm:validity}, for every admissible matroid family containing
+$\Pos_t$ and starting at the minimum bases, each update raises $\Psi$ by exactly
 $k-r$ times its length, and every minimum base that meets $r$ blocks stays
-minimum.  Our family clusters the possibly optimal elements of each connected
+minimum.  This separates update validity from the choice of a tractable family.
+Our family clusters the possibly optimal elements of each connected
 component by single linkage at scale $t$ (Proposition~\ref{prop:posl}); it
-changes at only $2m$ levels, which the circuit computes from the weights
+has at most $2m$ breakpoints, which the circuit computes from the weights
 (Lemma~\ref{lem:events}).  A potential that
 counts pairs in which a fully raised element lies at or below a less raised one
 bounds the number of updates
 (Theorems~\ref{thm:potential} and~\ref{thm:stagelength}).
 
 \paragraph{Related work.}
-The circuits of~\cite{fgk16,hertrich-kober-loho26}
-tropicalize generating polynomials; ours are built from Boolean rank circuits,
-so they cover binary matroids and matroids represented over $\mathbb Q$ or over
-a fixed finite field, and extend to weighted matroid intersection.  The maximum flow circuits of~\cite{hertrich-sering25} also run a fixed number
-of steps, each of which acts only when a guessed residual distance is correct;
-in our circuits the length of each step is an integral of Boolean tests, which
-Corollary~\ref{cor:levels} computes.
-Edmonds~\cite{edmonds70,edmonds71}, Lawler~\cite{lawler75} and
-Frank~\cite{frank81} solve the same problems by comparisons and augmenting
-paths.  The correctness and the size bounds of the circuits are formalized in
+The maximum-flow circuits of Hertrich and Sering~\cite{hertrich-sering25} also
+use a fixed number of updates, each active only when a guessed residual distance
+is correct.  Here the update lengths are integrals of Boolean tests, computed by
+Corollary~\ref{cor:levels}.
+The correctness and the size bounds of the circuits are formalized in
 Lean~4 (Section~\ref{sec:checks}); complete proofs are in the appendix.
 
 \section{Model and Tools}
@@ -238,8 +251,8 @@ other nodes are gates $\max(a,b)$, $a+b$ and $a-b$.  A \emph{Boolean circuit} on
 $x\in\{0,1\}^{n}$ has the coordinates of $x$ and the constant $0$ as sources and
 gates $\wedge$, $\vee$ and $\neg$.  In both, the size is the number of gates.  A
 Boolean circuit \emph{outputs the binary digits} of an integer if its output
-bits, least significant first, are these digits.  A circuit
-is \emph{uniform} if a polynomial-time algorithm produces it from its
+bits, least significant first, are these digits.  A construction
+is \emph{uniform} if a polynomial-time algorithm produces the circuit from its
 combinatorial data, here the ground set, the blocks and the given Boolean rank
 circuits.
 \end{definition}
@@ -431,7 +444,9 @@ $t\ge\max v-\min v$.
 \subsection{Admissible Families and the Update}
 \label{sec:enlarge}
 
-We therefore use matroids $N(t)$ with $\Pos_t\subseteq\Bases(N(t))$.
+We replace $\Pos_t$ by a larger family of matroid bases.  The validity theorem
+below gives conditions under which this enlargement preserves the objective
+increase and the minimum bases needed by the algorithm.
 
 \begin{definition}
 \label{def:admissible}
@@ -700,7 +715,7 @@ By Lemma~\ref{lem:events}, the bits $\mathbf 1[\mathcal Q(v)\le t]$ give $\PO_t$
 and the clusters at no cost, and their order with $2m^{2}$ gates.  Let
 $\mathrm{Lev}(y)$ be the cluster of $y$ and $\mathrm{Below}(y)$ the set of
 elements of its component with smaller $u_t$.  By the rank formula of $M^{u_t}$,
-for a set $A$ with $A-y$ independent in $N(t)$,
+for a set $A$ with $y\in A$ and $A-y$ independent in $N(t)$,
 \[
   \begin{aligned}
   &A\text{ independent in }N(t)\iff y\in\PO_t\ \text{and}\\
@@ -815,6 +830,15 @@ compute weighted matching in general graphs, an instance of matroid parity whose
 linear programming dual has a variable for every odd set of vertices?  Are there optimization problems solvable in
 polynomial time whose values need $(\max,+,-)$-circuits of super-polynomial
 size?
+
+\begin{credits}
+\subsubsection*{Acknowledgements.}
+\emph{AI use.}  The core mathematical ideas and results were developed by the
+author.  AI tools generated most of the Lean formalization, which the author
+reviewed to check its correspondence with the mathematical statements and proofs
+in the paper.  AI tools were also used to edit the exposition and language of the
+manuscript.  The author takes full responsibility for the content.
+\end{credits}
 
 \bibliographystyle{splncs04}
 \bibliography{gi_ipco}
